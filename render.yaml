@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: jobshield-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: JOBSHIELD_PUBLIC_ISOLATION_MODE
+        value: "true"
+      - key: JOBSHIELD_DATABASE_URL
+        value: "sqlite:////tmp/jobshield_render.db"
+      - key: JOBSHIELD_FRONTEND_DIST_DIR
+        value: "/app/frontend_dist"

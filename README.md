@@ -1,3 +1,13 @@
+---
+title: JobShield AI
+emoji: 🛡️
+colorFrom: blue
+colorTo: teal
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # JobShield AI — Explainable Fake Job Posting Detection System
 
 JobShield AI is a full-stack Machine Learning, NLP, and Explainable AI web application built to analyze job circulars and structured postings for potential recruitment fraud. It combines calibrated linear text classification (`LinearSVC` + Platt sigmoid calibration) with transparent local feature margin explanations (`x_j * w_j`) and sentence-level contextual rule warnings.

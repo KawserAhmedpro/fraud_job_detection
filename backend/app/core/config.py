@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     ARTIFACTS_DIR: Path = BASE_DIR / "artifacts"
     DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'backend' / 'jobshield.db').as_posix()}"
+    FRONTEND_DIST_DIR: Optional[Path] = None
+    PUBLIC_ISOLATION_MODE: bool = False
 
     CORS_ORIGINS: List[str] = [
         "http://localhost:5173",

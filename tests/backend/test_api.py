@@ -278,3 +278,93 @@ def test_legacy_sqlite_migration_preserves_existing_records(tmp_path: Path) -> N
 
     app.dependency_overrides.clear()
     legacy_engine.dispose()
+
+
+def test_public_session_isolation_prevents_cross_user_access(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify PUBLIC_ISOLATION_MODE prevents users from reading, analyzing, or deleting other sessions' records."""
+    from backend.app.core.config import settings
+
+    monkeypatch.setattr(settings, "PUBLIC_ISOLATION_MODE", True)
+
+    db_file = tmp_path / "public_space.db"
+    pub_engine = create_engine(
+        f"sqlite:///{db_file.as_posix()}",
+        connect_args={"check_same_thread": False},
+        future=True,
+    )
+    TestingSession = sessionmaker(bind=pub_engine, autoflush=False, autocommit=False, expire_on_commit=False)
+    Base.metadata.create_all(bind=pub_engine)
+
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: TestingSession()
+
+    text = "Remote Data Entry Clerk! Earn $550 daily! Apply via WhatsApp or scammer@gmail.com."
+    headers_a = {"X-JobShield-Session": "session_alpha_12345"}
+    headers_b = {"X-JobShield-Session": "session_beta_67890"}
+
+    with TestClient(app) as tc:
+        # User A creates prediction
+        res_a = tc.post("/api/predict", json={"full_text": text}, headers=headers_a)
+        assert res_a.status_code == 200
+        id_a = res_a.json()["history_id"]
+        assert id_a is not None
+
+        # User B cannot see User A's history, detail, or analytics
+        assert tc.get("/api/history", headers=headers_b).json()["total"] == 0
+        assert tc.get(f"/api/history/{id_a}", headers=headers_b).status_code == 404
+        assert tc.get("/api/analytics", headers=headers_b).json()["is_empty"] is True
+
+        # User B cannot delete User A's record or clear User A's history
+        assert tc.delete(f"/api/history/{id_a}", headers=headers_b).status_code == 404
+        assert tc.delete("/api/history", headers=headers_b).json()["deleted_count"] == 0
+
+        # Unscoped caller also isolated
+        assert tc.get("/api/history").json()["total"] == 0
+        assert tc.post("/api/predict", json={"full_text": text}).json()["saved_to_history"] is False
+
+        # User A still sees and can delete their own record
+        assert tc.get("/api/history", headers=headers_a).json()["total"] == 1
+        assert tc.delete(f"/api/history/{id_a}", headers=headers_a).status_code == 200
+
+    app.dependency_overrides.clear()
+    pub_engine.dispose()
+
+
+def test_spa_serving_and_api_404_isolation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify FastAPI serves built React SPA routes without intercepting /api/* 404s."""
+    from backend.app.core.config import BASE_DIR, settings
+
+    dist_path = BASE_DIR / "frontend" / "dist"
+    assert (dist_path / "index.html").is_file(), "Run frontend production build first."
+
+    monkeypatch.setattr(settings, "FRONTEND_DIST_DIR", dist_path)
+    db_file = tmp_path / "spa_test.db"
+    spa_engine = create_engine(
+        f"sqlite:///{db_file.as_posix()}",
+        connect_args={"check_same_thread": False},
+        future=True,
+    )
+    TestingSession = sessionmaker(bind=spa_engine, autoflush=False, autocommit=False, expire_on_commit=False)
+    Base.metadata.create_all(bind=spa_engine)
+
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: TestingSession()
+
+    with TestClient(app) as tc:
+        r_root = tc.get("/")
+        assert r_root.status_code == 200
+        assert "JobShield AI" in r_root.text
+
+        r_spa = tc.get("/scanner")
+        assert r_spa.status_code == 200
+        assert "JobShield AI" in r_spa.text
+
+        r_api_ok = tc.get("/api/health")
+        assert r_api_ok.status_code == 200
+
+        r_api_404 = tc.get("/api/does-not-exist")
+        assert r_api_404.status_code == 404
+        assert r_api_404.json()["detail"] == "API endpoint not found."
+
+    app.dependency_overrides.clear()
+    spa_engine.dispose()

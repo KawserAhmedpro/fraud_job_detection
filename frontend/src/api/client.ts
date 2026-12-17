@@ -13,7 +13,27 @@ import type {
 } from "../types/api";
 
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000/api";
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.PROD ? "/api" : "http://127.0.0.1:8000/api");
+
+const SESSION_STORAGE_KEY = "jobshield_session_id";
+
+function getAnonymousSessionId(): string {
+  try {
+    let existing = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (existing && /^[A-Za-z0-9_-]{8,64}$/.test(existing)) {
+      return existing;
+    }
+    const generated =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().replace(/-/g, "")
+        : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    window.localStorage.setItem(SESSION_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return "anon_fallback_session";
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -30,13 +50,14 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     response = await fetch(`${API_BASE_URL}${path}`, {
       headers: {
         "Content-Type": "application/json",
+        "X-JobShield-Session": getAnonymousSessionId(),
         ...(init?.headers ?? {}),
       },
       ...init,
     });
   } catch {
     throw new ApiError(
-      "Cannot reach the JobShield backend API. Confirm the FastAPI server is running on port 8000.",
+      "Cannot reach the JobShield backend API. Confirm the server is running.",
       0
     );
   }

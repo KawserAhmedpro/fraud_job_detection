@@ -50,6 +50,14 @@ def init_db(target_engine=None) -> None:
                         "END"
                     )
                 )
+        if "session_id" not in cols:
+            with eng.begin() as conn:
+                conn.execute(
+                    text(
+                        "ALTER TABLE prediction_records "
+                        "ADD COLUMN session_id VARCHAR(64) NOT NULL DEFAULT 'local'"
+                    )
+                )
 
 
 def get_db() -> Generator[Session, None, None]:

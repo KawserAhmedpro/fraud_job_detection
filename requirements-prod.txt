@@ -1,0 +1,11 @@
+# Minimal production runtime dependencies (pinned to match saved Python 3.13 joblib artifacts)
+fastapi==0.168.1
+joblib==1.6.0
+numpy==2.5.5
+pandas==3.1.2
+pydantic==2.14.4
+pydantic-settings==2.16.4
+scikit-learn==1.10.0
+scipy==1.18.1
+sqlalchemy==2.1.10
+uvicorn[standard]==0.58.0

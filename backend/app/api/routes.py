@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -30,6 +31,20 @@ from backend.app.services.model_registry import ModelRegistry, model_registry
 from backend.app.services.predictor import execute_prediction
 
 router = APIRouter(prefix="/api", tags=["JobShield AI"])
+
+_SESSION_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+_UNAUTHENTICATED_PUBLIC_SCOPE = "__unscoped_public_session__"
+
+
+def get_session_scope(
+    x_jobshield_session: Optional[str] = Header(default=None),
+) -> Optional[str]:
+    """Return active session scope when PUBLIC_ISOLATION_MODE is enabled, else None."""
+    if not settings.PUBLIC_ISOLATION_MODE:
+        return None
+    if x_jobshield_session and _SESSION_ID_RE.match(x_jobshield_session.strip()):
+        return x_jobshield_session.strip()
+    return _UNAUTHENTICATED_PUBLIC_SCOPE
 
 
 def get_registry() -> ModelRegistry:
@@ -72,13 +87,20 @@ def predict_job_posting(
     payload: PredictRequest,
     db: Session = Depends(get_db),
     registry: ModelRegistry = Depends(get_registry),
+    session_scope: Optional[str] = Depends(get_session_scope),
 ) -> PredictResponse:
     result = execute_prediction(payload, registry)
     history_id: Optional[int] = None
     saved = False
 
-    if payload.save_history:
-        rec = save_prediction_record(db, payload, result)
+    can_persist = payload.save_history and (session_scope != _UNAUTHENTICATED_PUBLIC_SCOPE)
+    if can_persist:
+        rec = save_prediction_record(
+            db,
+            payload,
+            result,
+            session_id=session_scope or "local",
+        )
         history_id = rec.id
         saved = True
 
@@ -109,8 +131,11 @@ def get_metrics(registry: ModelRegistry = Depends(get_registry)) -> dict:
 
 
 @router.get("/analytics", response_model=AnalyticsResponse, summary="Return live analytics from stored predictions")
-def get_analytics(db: Session = Depends(get_db)) -> AnalyticsResponse:
-    return compute_analytics(db)
+def get_analytics(
+    db: Session = Depends(get_db),
+    session_scope: Optional[str] = Depends(get_session_scope),
+) -> AnalyticsResponse:
+    return compute_analytics(db, session_id=session_scope)
 
 
 @router.get("/history", response_model=HistoryListResponse, summary="List stored prediction history")
@@ -124,6 +149,7 @@ def get_history_list(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
     db: Session = Depends(get_db),
+    session_scope: Optional[str] = Depends(get_session_scope),
 ) -> HistoryListResponse:
     return list_history(
         db=db,
@@ -135,12 +161,17 @@ def get_history_list(
         sort_order=sort_order,
         page=page,
         page_size=page_size,
+        session_id=session_scope,
     )
 
 
 @router.get("/history/{record_id}", response_model=HistoryDetailResponse, summary="Get full prediction history record")
-def get_history_record(record_id: int, db: Session = Depends(get_db)) -> HistoryDetailResponse:
-    detail = get_history_detail(db, record_id)
+def get_history_record(
+    record_id: int,
+    db: Session = Depends(get_db),
+    session_scope: Optional[str] = Depends(get_session_scope),
+) -> HistoryDetailResponse:
+    detail = get_history_detail(db, record_id, session_id=session_scope)
     if detail is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -150,8 +181,12 @@ def get_history_record(record_id: int, db: Session = Depends(get_db)) -> History
 
 
 @router.delete("/history/{record_id}", response_model=DeleteHistoryResponse, summary="Delete a single history record")
-def remove_history_record(record_id: int, db: Session = Depends(get_db)) -> DeleteHistoryResponse:
-    deleted = delete_history_item(db, record_id)
+def remove_history_record(
+    record_id: int,
+    db: Session = Depends(get_db),
+    session_scope: Optional[str] = Depends(get_session_scope),
+) -> DeleteHistoryResponse:
+    deleted = delete_history_item(db, record_id, session_id=session_scope)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -166,8 +201,11 @@ def remove_history_record(record_id: int, db: Session = Depends(get_db)) -> Dele
 
 
 @router.delete("/history", response_model=DeleteHistoryResponse, summary="Clear all stored prediction history")
-def clear_all_history(db: Session = Depends(get_db)) -> DeleteHistoryResponse:
-    count = clear_history(db)
+def clear_all_history(
+    db: Session = Depends(get_db),
+    session_scope: Optional[str] = Depends(get_session_scope),
+) -> DeleteHistoryResponse:
+    count = clear_history(db, session_id=session_scope)
     logger.info("history_clear count=%s", count)
     return DeleteHistoryResponse(
         deleted=True,

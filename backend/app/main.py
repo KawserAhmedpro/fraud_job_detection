@@ -1,15 +1,17 @@
-"""FastAPI application entrypoint with startup model loading and CORS."""
+"""FastAPI application entrypoint with startup model loading, CORS, and SPA serving."""
 
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.app.api.routes import router as api_router
-from backend.app.core.config import settings
+from backend.app.core.config import BASE_DIR, settings
 from backend.app.core.logging_config import logger
 from backend.app.db.database import init_db
 from backend.app.services.model_registry import model_registry
@@ -21,9 +23,24 @@ async def lifespan(app: FastAPI):
     init_db()
     if not model_registry.loaded:
         model_registry.load()
-    logger.info("JobShield AI backend startup complete.")
+    logger.info("JobShield AI backend startup complete (public_isolation=%s).", settings.PUBLIC_ISOLATION_MODE)
     yield
     logger.info("JobShield AI backend shutdown.")
+
+
+def _resolve_frontend_dist() -> Path | None:
+    candidates = []
+    if settings.FRONTEND_DIST_DIR is not None:
+        candidates.append(settings.FRONTEND_DIST_DIR)
+    candidates.append(BASE_DIR / "frontend_dist")
+    candidates.append(BASE_DIR / "frontend" / "dist")
+    for path in candidates:
+        if path.exists() and (path / "index.html").is_file():
+            # Only auto-serve frontend/dist when explicitly requested or running container layout
+            if path == BASE_DIR / "frontend" / "dist" and settings.FRONTEND_DIST_DIR is None:
+                continue
+            return path.resolve()
+    return None
 
 
 def create_app() -> FastAPI:
@@ -51,6 +68,32 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(api_router)
+
+    dist_dir = _resolve_frontend_dist()
+    if dist_dir is not None:
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=assets_dir), name="spa-assets")
+
+        index_html = dist_dir / "index.html"
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str):
+            # Never hijack /api/* paths with index.html
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="API endpoint not found.")
+
+            if full_path:
+                target = (dist_dir / full_path).resolve()
+                try:
+                    target.relative_to(dist_dir)
+                except ValueError:
+                    raise HTTPException(status_code=404, detail="Not found.")
+                if target.is_file():
+                    return FileResponse(target)
+
+            return FileResponse(index_html)
+
     return app
 
 

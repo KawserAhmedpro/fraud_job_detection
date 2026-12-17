@@ -52,6 +52,7 @@ def save_prediction_record(
     db: Session,
     req: PredictRequest,
     result: dict,
+    session_id: str = "local",
 ) -> PredictionRecord:
     """Persist prediction inputs, outputs, and summary metrics to SQLite."""
     excerpt_src = (req.full_text if req.scan_mode == "quick" else req.description) or ""
@@ -64,6 +65,7 @@ def save_prediction_record(
     )[:200]
 
     record = PredictionRecord(
+        session_id=session_id,
         scan_mode=result["scan_mode"],
         title=result["display_title"][:300],
         company_hint=company_hint,
@@ -97,9 +99,12 @@ def list_history(
     sort_order: str = "desc",
     page: int = 1,
     page_size: int = 10,
+    session_id: Optional[str] = None,
 ) -> HistoryListResponse:
     """Query persisted prediction history with search, filters, sorting, and pagination."""
     stmt = select(PredictionRecord)
+    if session_id is not None:
+        stmt = stmt.where(PredictionRecord.session_id == session_id)
 
     if search and search.strip():
         term = f"%{search.strip()}%"
@@ -146,10 +151,16 @@ def list_history(
     )
 
 
-def get_history_detail(db: Session, record_id: int) -> Optional[HistoryDetailResponse]:
+def get_history_detail(
+    db: Session,
+    record_id: int,
+    session_id: Optional[str] = None,
+) -> Optional[HistoryDetailResponse]:
     """Fetch complete persisted input + prediction detail by ID."""
     rec = db.get(PredictionRecord, record_id)
     if rec is None:
+        return None
+    if session_id is not None and rec.session_id != session_id:
         return None
     summary = _to_summary_item(rec)
     result_payload = json.loads(rec.result_payload_json)
@@ -168,26 +179,40 @@ def get_history_detail(db: Session, record_id: int) -> Optional[HistoryDetailRes
     )
 
 
-def delete_history_item(db: Session, record_id: int) -> bool:
-    """Delete a single prediction record by ID."""
+def delete_history_item(
+    db: Session,
+    record_id: int,
+    session_id: Optional[str] = None,
+) -> bool:
+    """Delete a single prediction record by ID (scoped to session when public isolation is enabled)."""
     rec = db.get(PredictionRecord, record_id)
     if rec is None:
+        return False
+    if session_id is not None and rec.session_id != session_id:
         return False
     db.delete(rec)
     db.commit()
     return True
 
 
-def clear_history(db: Session) -> int:
-    """Delete all stored prediction records and return deleted row count."""
-    count = db.query(PredictionRecord).delete()
+def clear_history(db: Session, session_id: Optional[str] = None) -> int:
+    """Delete stored prediction records (scoped to session when public isolation is enabled)."""
+    query = db.query(PredictionRecord)
+    if session_id is not None:
+        query = query.filter(PredictionRecord.session_id == session_id)
+    count = query.delete()
     db.commit()
     return int(count)
 
 
-def compute_analytics(db: Session) -> AnalyticsResponse:
+def compute_analytics(db: Session, session_id: Optional[str] = None) -> AnalyticsResponse:
     """Compute real-time analytics strictly from stored SQLite prediction records."""
-    total = int(db.scalar(select(func.count(PredictionRecord.id))) or 0)
+    base_filter = (
+        (PredictionRecord.session_id == session_id,)
+        if session_id is not None
+        else ()
+    )
+    total = int(db.scalar(select(func.count(PredictionRecord.id)).where(*base_filter)) or 0)
     if total == 0:
         return AnalyticsResponse(
             is_empty=True,
@@ -214,25 +239,34 @@ def compute_analytics(db: Session) -> AnalyticsResponse:
         )
 
     fraud_count = int(
-        db.scalar(select(func.count(PredictionRecord.id)).where(PredictionRecord.predicted_label == 1)) or 0
+        db.scalar(
+            select(func.count(PredictionRecord.id))
+            .where(*base_filter, PredictionRecord.predicted_label == 1)
+        )
+        or 0
     )
     legit_count = total - fraud_count
-    avg_risk = float(db.scalar(select(func.avg(PredictionRecord.risk_score))) or 0.0)
+    avg_risk = float(
+        db.scalar(select(func.avg(PredictionRecord.risk_score)).where(*base_filter)) or 0.0
+    )
 
     risk_rows = db.execute(
         select(PredictionRecord.risk_level, func.count(PredictionRecord.id))
+        .where(*base_filter)
         .group_by(PredictionRecord.risk_level)
     ).all()
     risk_map = {lvl: int(cnt) for lvl, cnt in risk_rows}
 
     assess_rows = db.execute(
         select(PredictionRecord.overall_assessment, func.count(PredictionRecord.id))
+        .where(*base_filter)
         .group_by(PredictionRecord.overall_assessment)
     ).all()
     assess_map = {a: int(cnt) for a, cnt in assess_rows}
 
     mode_rows = db.execute(
         select(PredictionRecord.scan_mode, func.count(PredictionRecord.id))
+        .where(*base_filter)
         .group_by(PredictionRecord.scan_mode)
     ).all()
     mode_map = {m: int(cnt) for m, cnt in mode_rows}
@@ -243,7 +277,9 @@ def compute_analytics(db: Session) -> AnalyticsResponse:
             PredictionRecord.created_at,
             PredictionRecord.predicted_label,
             PredictionRecord.risk_score,
-        ).order_by(asc(PredictionRecord.created_at))
+        )
+        .where(*base_filter)
+        .order_by(asc(PredictionRecord.created_at))
     ).all()
 
     daily_buckets: dict[str, dict[str, float]] = {}
@@ -270,6 +306,7 @@ def compute_analytics(db: Session) -> AnalyticsResponse:
 
     recent = db.scalars(
         select(PredictionRecord)
+        .where(*base_filter)
         .order_by(desc(PredictionRecord.created_at), desc(PredictionRecord.id))
         .limit(8)
     ).all()

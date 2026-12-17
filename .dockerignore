@@ -1,0 +1,38 @@
+# Local environments & caches
+.git/
+.github/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+
+# Frontend build & dependencies (built cleanly in Docker Stage 1)
+frontend/node_modules/
+frontend/dist/
+frontend_dist/
+
+# Raw dataset, notebooks, tests, and local SQLite databases
+dataset/
+notebooks/
+tests/
+docs/
+scripts/
+*.db
+*.sqlite
+*.sqlite3
+
+# Training-only artifacts (keep only deployed pipelines & metadata JSON)
+artifacts/plots/
+artifacts/splits/
+artifacts/*.csv
+artifacts/eda_stats.json
+artifacts/tuning_summary.json
+artifacts/cv_comparison.json
+artifacts/hybrid_dev_audit.json
+
+# Windows / local docs
+start_jobshield.bat
+*.log
