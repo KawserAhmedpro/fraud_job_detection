@@ -1,0 +1,13 @@
+{
+  "n_splits": 5,
+  "random_state": 42,
+  "dev_rows": 14304,
+  "fold_counts": {
+    "0": 2861,
+    "1": 2861,
+    "2": 2861,
+    "3": 2860,
+    "4": 2861
+  },
+  "group_overlap_verified": 0
+}

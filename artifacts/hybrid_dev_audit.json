@@ -1,0 +1,128 @@
+{
+  "quick": {
+    "threshold": 0.2985,
+    "ml_only": {
+      "name": "ml_only",
+      "tp": 553,
+      "fp": 97,
+      "fn": 140,
+      "tn": 13514,
+      "precision": 0.8508,
+      "recall": 0.798,
+      "f1": 0.8235
+    },
+    "rule_high_only": {
+      "name": "rule_high_only",
+      "tp": 5,
+      "fp": 46,
+      "fn": 688,
+      "tn": 13565,
+      "precision": 0.098,
+      "recall": 0.0072,
+      "f1": 0.0134
+    },
+    "rule_any_only": {
+      "name": "rule_any_only",
+      "tp": 5,
+      "fp": 53,
+      "fn": 688,
+      "tn": 13558,
+      "precision": 0.0862,
+      "recall": 0.0072,
+      "f1": 0.0133
+    },
+    "hybrid_high_concern": {
+      "name": "hybrid_high_concern",
+      "tp": 554,
+      "fp": 143,
+      "fn": 139,
+      "tn": 13468,
+      "precision": 0.7948,
+      "recall": 0.7994,
+      "f1": 0.7971
+    },
+    "hybrid_caution_or_high": {
+      "name": "hybrid_caution_or_high",
+      "tp": 575,
+      "fp": 242,
+      "fn": 118,
+      "tn": 13369,
+      "precision": 0.7038,
+      "recall": 0.8297,
+      "f1": 0.7616
+    },
+    "incremental_high_concern": {
+      "delta_tp": 1,
+      "delta_fp": 46,
+      "delta_precision": -0.056,
+      "delta_recall": 0.0014
+    },
+    "incremental_caution_or_high": {
+      "delta_tp": 22,
+      "delta_fp": 145
+    }
+  },
+  "detailed": {
+    "threshold": 0.4002,
+    "ml_only": {
+      "name": "ml_only",
+      "tp": 535,
+      "fp": 94,
+      "fn": 158,
+      "tn": 13517,
+      "precision": 0.8506,
+      "recall": 0.772,
+      "f1": 0.8094
+    },
+    "rule_high_only": {
+      "name": "rule_high_only",
+      "tp": 5,
+      "fp": 46,
+      "fn": 688,
+      "tn": 13565,
+      "precision": 0.098,
+      "recall": 0.0072,
+      "f1": 0.0134
+    },
+    "rule_any_only": {
+      "name": "rule_any_only",
+      "tp": 470,
+      "fp": 2218,
+      "fn": 223,
+      "tn": 11393,
+      "precision": 0.1749,
+      "recall": 0.6782,
+      "f1": 0.278
+    },
+    "hybrid_high_concern": {
+      "name": "hybrid_high_concern",
+      "tp": 538,
+      "fp": 140,
+      "fn": 155,
+      "tn": 13471,
+      "precision": 0.7935,
+      "recall": 0.7763,
+      "f1": 0.7848
+    },
+    "hybrid_caution_or_high": {
+      "name": "hybrid_caution_or_high",
+      "tp": 657,
+      "fp": 2252,
+      "fn": 36,
+      "tn": 11359,
+      "precision": 0.2259,
+      "recall": 0.9481,
+      "f1": 0.3648
+    },
+    "incremental_high_concern": {
+      "delta_tp": 3,
+      "delta_fp": 46,
+      "delta_precision": -0.0571,
+      "delta_recall": 0.0043
+    },
+    "incremental_caution_or_high": {
+      "delta_tp": 122,
+      "delta_fp": 2158
+    }
+  }
+}

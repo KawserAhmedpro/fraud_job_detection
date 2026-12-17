@@ -1,0 +1,60 @@
+{
+  "model_version": "1.0.0",
+  "random_state": 42,
+  "dataset": {
+    "total_rows": 17880,
+    "total_columns": 18,
+    "raw_target_counts": {
+      "0": 17014,
+      "1": 866
+    },
+    "fraud_rate_pct": 4.84,
+    "imbalance_ratio": 19.65
+  },
+  "split": {
+    "dev_rows": 14304,
+    "test_rows": 3576,
+    "dev_fraud_rate": 0.048448,
+    "test_fraud_rate": 0.048378,
+    "group_overlap_count": 0
+  },
+  "risk_levels": {
+    "low_max_prob": 0.25,
+    "moderate_max_prob": "selected_threshold",
+    "note": "Scores represent Platt-calibrated model probabilities on EMSCAD-trained classifiers, not legal proof of employer fraud."
+  },
+  "models": {
+    "detailed": {
+      "mode": "detailed",
+      "model": "LinearSVC",
+      "hyperparameters": {
+        "C": 1.0,
+        "class_weight": "none"
+      },
+      "calibration": "sigmoid (5-fold StratifiedGroupKFold on dev)",
+      "selected_threshold": 0.4002,
+      "threshold_strategy": "max_recall_prec_085",
+      "threshold_rationale": "Maximizes fraud recall (0.7720) while maintaining precision >= 0.85 (0.8506) and near-peak F1 (0.8094).",
+      "feature_count": 46255,
+      "fit_time_sec": 16.021,
+      "artifact_path": "artifacts/detailed_model_pipeline.joblib",
+      "max_reload_diff": 0.0
+    },
+    "quick": {
+      "mode": "quick",
+      "model": "LinearSVC",
+      "hyperparameters": {
+        "C": 1.0,
+        "class_weight": "none"
+      },
+      "calibration": "sigmoid (5-fold StratifiedGroupKFold on dev)",
+      "selected_threshold": 0.2985,
+      "threshold_strategy": "max_recall_prec_085",
+      "threshold_rationale": "Maximizes fraud recall (0.7994) while maintaining precision >= 0.85 (0.8510) and near-peak F1 (0.8244).",
+      "feature_count": 40010,
+      "fit_time_sec": 15.457,
+      "artifact_path": "artifacts/quick_model_pipeline.joblib",
+      "max_reload_diff": 0.0
+    }
+  }
+}

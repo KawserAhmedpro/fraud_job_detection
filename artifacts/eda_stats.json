@@ -1,0 +1,608 @@
+{
+  "dataset": {
+    "total_rows": 17880,
+    "total_columns": 18,
+    "raw_target_counts": {
+      "0": 17014,
+      "1": 866
+    },
+    "fraud_rate_pct": 4.84,
+    "imbalance_ratio": 19.65
+  },
+  "duplicates_and_groups": {
+    "total_rows": 17880,
+    "exact_cleaned_duplicate_rows": 330,
+    "unique_content_groups": 15413,
+    "groups_with_multiple_postings": 921,
+    "rows_in_multi_posting_groups": 3388,
+    "max_group_size": 401,
+    "conflicting_label_groups": 0,
+    "rows_in_conflicting_label_groups": 0
+  },
+  "split": {
+    "selected_test_fold": 0,
+    "dev_rows": 14304,
+    "test_rows": 3576,
+    "dev_ratio": 0.8,
+    "test_ratio": 0.2,
+    "dev_fraud_count": 693,
+    "dev_fraud_rate": 0.048448,
+    "test_fraud_count": 173,
+    "test_fraud_rate": 0.048378,
+    "group_overlap_count": 0
+  },
+  "dev_missing_summary": {
+    "title": {
+      "missing_count": 0,
+      "missing_pct": 0.0
+    },
+    "location": {
+      "missing_count": 279,
+      "missing_pct": 1.95
+    },
+    "department": {
+      "missing_count": 9226,
+      "missing_pct": 64.5
+    },
+    "salary_range": {
+      "missing_count": 12001,
+      "missing_pct": 83.9
+    },
+    "company_profile": {
+      "missing_count": 2643,
+      "missing_pct": 18.48
+    },
+    "description": {
+      "missing_count": 1,
+      "missing_pct": 0.01
+    },
+    "requirements": {
+      "missing_count": 2250,
+      "missing_pct": 15.73
+    },
+    "benefits": {
+      "missing_count": 5917,
+      "missing_pct": 41.37
+    },
+    "telecommuting": {
+      "missing_count": 0,
+      "missing_pct": 0.0
+    },
+    "has_company_logo": {
+      "missing_count": 0,
+      "missing_pct": 0.0
+    },
+    "has_questions": {
+      "missing_count": 0,
+      "missing_pct": 0.0
+    },
+    "employment_type": {
+      "missing_count": 2818,
+      "missing_pct": 19.7
+    },
+    "required_experience": {
+      "missing_count": 5441,
+      "missing_pct": 38.04
+    },
+    "required_education": {
+      "missing_count": 6607,
+      "missing_pct": 46.19
+    },
+    "industry": {
+      "missing_count": 3990,
+      "missing_pct": 27.89
+    },
+    "function": {
+      "missing_count": 4976,
+      "missing_pct": 34.79
+    }
+  },
+  "dev_text_length_summary": {
+    "legitimate": {
+      "count": 13611,
+      "desc_word_mean": 174.41,
+      "desc_word_median": 150.0,
+      "combined_word_mean": 385.23,
+      "combined_word_median": 360.0
+    },
+    "fraudulent": {
+      "count": 693,
+      "desc_word_mean": 159.31,
+      "desc_word_median": 115.0,
+      "combined_word_mean": 288.91,
+      "combined_word_median": 242.0
+    }
+  },
+  "dev_categorical_summary": {
+    "employment_type": [
+      {
+        "value": "Full-time",
+        "count": 9498,
+        "fraud_rate_pct": 4.02
+      },
+      {
+        "value": "missing",
+        "count": 2818,
+        "fraud_rate_pct": 7.17
+      },
+      {
+        "value": "Contract",
+        "count": 966,
+        "fraud_rate_pct": 4.14
+      },
+      {
+        "value": "Part-time",
+        "count": 647,
+        "fraud_rate_pct": 9.27
+      },
+      {
+        "value": "Temporary",
+        "count": 193,
+        "fraud_rate_pct": 0.52
+      },
+      {
+        "value": "Other",
+        "count": 182,
+        "fraud_rate_pct": 4.4
+      }
+    ],
+    "required_experience": [
+      {
+        "value": "missing",
+        "count": 5441,
+        "fraud_rate_pct": 6.36
+      },
+      {
+        "value": "Mid-Senior level",
+        "count": 3091,
+        "fraud_rate_pct": 3.17
+      },
+      {
+        "value": "Entry level",
+        "count": 2243,
+        "fraud_rate_pct": 6.11
+      },
+      {
+        "value": "Associate",
+        "count": 1871,
+        "fraud_rate_pct": 1.98
+      },
+      {
+        "value": "Not Applicable",
+        "count": 922,
+        "fraud_rate_pct": 4.66
+      },
+      {
+        "value": "Director",
+        "count": 316,
+        "fraud_rate_pct": 4.75
+      },
+      {
+        "value": "Internship",
+        "count": 308,
+        "fraud_rate_pct": 2.92
+      },
+      {
+        "value": "Executive",
+        "count": 112,
+        "fraud_rate_pct": 7.14
+      }
+    ],
+    "required_education": [
+      {
+        "value": "missing",
+        "count": 6607,
+        "fraud_rate_pct": 5.54
+      },
+      {
+        "value": "Bachelor's Degree",
+        "count": 3875,
+        "fraud_rate_pct": 2.19
+      },
+      {
+        "value": "High School or equivalent",
+        "count": 1730,
+        "fraud_rate_pct": 7.86
+      },
+      {
+        "value": "Unspecified",
+        "count": 1149,
+        "fraud_rate_pct": 3.22
+      },
+      {
+        "value": "Master's Degree",
+        "count": 329,
+        "fraud_rate_pct": 8.21
+      },
+      {
+        "value": "Associate Degree",
+        "count": 233,
+        "fraud_rate_pct": 1.72
+      },
+      {
+        "value": "Certification",
+        "count": 136,
+        "fraud_rate_pct": 11.03
+      },
+      {
+        "value": "Some College Coursework Completed",
+        "count": 87,
+        "fraud_rate_pct": 3.45
+      },
+      {
+        "value": "Professional",
+        "count": 57,
+        "fraud_rate_pct": 5.26
+      },
+      {
+        "value": "Vocational",
+        "count": 42,
+        "fraud_rate_pct": 0.0
+      }
+    ],
+    "industry": [
+      {
+        "value": "missing",
+        "count": 3990,
+        "fraud_rate_pct": 5.64
+      },
+      {
+        "value": "Information Technology and Services",
+        "count": 1398,
+        "fraud_rate_pct": 1.93
+      },
+      {
+        "value": "Computer Software",
+        "count": 1093,
+        "fraud_rate_pct": 0.37
+      },
+      {
+        "value": "Internet",
+        "count": 849,
+        "fraud_rate_pct": 0.0
+      },
+      {
+        "value": "Marketing and Advertising",
+        "count": 683,
+        "fraud_rate_pct": 4.69
+      },
+      {
+        "value": "Financial Services",
+        "count": 671,
+        "fraud_rate_pct": 4.17
+      },
+      {
+        "value": "Education Management",
+        "count": 403,
+        "fraud_rate_pct": 0.0
+      },
+      {
+        "value": "Hospital & Health Care",
+        "count": 401,
+        "fraud_rate_pct": 8.98
+      },
+      {
+        "value": "Consumer Services",
+        "count": 301,
+        "fraud_rate_pct": 6.31
+      },
+      {
+        "value": "Telecommunications",
+        "count": 282,
+        "fraud_rate_pct": 7.09
+      }
+    ],
+    "function": [
+      {
+        "value": "missing",
+        "count": 4976,
+        "fraud_rate_pct": 5.49
+      },
+      {
+        "value": "Information Technology",
+        "count": 1397,
+        "fraud_rate_pct": 2.15
+      },
+      {
+        "value": "Sales",
+        "count": 1219,
+        "fraud_rate_pct": 3.04
+      },
+      {
+        "value": "Engineering",
+        "count": 1096,
+        "fraud_rate_pct": 8.3
+      },
+      {
+        "value": "Customer Service",
+        "count": 1031,
+        "fraud_rate_pct": 4.17
+      },
+      {
+        "value": "Marketing",
+        "count": 687,
+        "fraud_rate_pct": 0.73
+      },
+      {
+        "value": "Administrative",
+        "count": 522,
+        "fraud_rate_pct": 18.39
+      },
+      {
+        "value": "Education",
+        "count": 307,
+        "fraud_rate_pct": 0.33
+      },
+      {
+        "value": "Design",
+        "count": 273,
+        "fraud_rate_pct": 1.1
+      },
+      {
+        "value": "Health Care Provider",
+        "count": 273,
+        "fraud_rate_pct": 0.37
+      }
+    ]
+  },
+  "dev_binary_and_availability_summary": {
+    "telecommuting": {
+      "0": {
+        "count": 13687,
+        "fraud_rate_pct": 4.77
+      },
+      "1": {
+        "count": 617,
+        "fraud_rate_pct": 6.48
+      }
+    },
+    "has_company_logo": {
+      "0": {
+        "count": 3014,
+        "fraud_rate_pct": 15.43
+      },
+      "1": {
+        "count": 11290,
+        "fraud_rate_pct": 2.02
+      }
+    },
+    "has_questions": {
+      "0": {
+        "count": 7507,
+        "fraud_rate_pct": 6.45
+      },
+      "1": {
+        "count": 6797,
+        "fraud_rate_pct": 3.07
+      }
+    },
+    "company_profile_missing": {
+      "0": {
+        "count": 11661,
+        "fraud_rate_pct": 1.95
+      },
+      "1": {
+        "count": 2643,
+        "fraud_rate_pct": 17.63
+      }
+    },
+    "salary_range_missing": {
+      "0": {
+        "count": 2303,
+        "fraud_rate_pct": 7.51
+      },
+      "1": {
+        "count": 12001,
+        "fraud_rate_pct": 4.33
+      }
+    }
+  },
+  "dev_top_legit_unigrams": [
+    {
+      "term": "experience",
+      "count": 30523
+    },
+    {
+      "term": "work",
+      "count": 28911
+    },
+    {
+      "term": "team",
+      "count": 26819
+    },
+    {
+      "term": "business",
+      "count": 17506
+    },
+    {
+      "term": "company",
+      "count": 17494
+    },
+    {
+      "term": "skills",
+      "count": 14985
+    },
+    {
+      "term": "customer",
+      "count": 14245
+    },
+    {
+      "term": "new",
+      "count": 14008
+    },
+    {
+      "term": "sales",
+      "count": 13274
+    },
+    {
+      "term": "management",
+      "count": 13102
+    },
+    {
+      "term": "development",
+      "count": 12488
+    },
+    {
+      "term": "working",
+      "count": 12480
+    },
+    {
+      "term": "services",
+      "count": 12322
+    },
+    {
+      "term": "time",
+      "count": 12175
+    },
+    {
+      "term": "service",
+      "count": 11531
+    }
+  ],
+  "dev_top_fraud_unigrams": [
+    {
+      "term": "work",
+      "count": 1459
+    },
+    {
+      "term": "experience",
+      "count": 1326
+    },
+    {
+      "term": "skills",
+      "count": 967
+    },
+    {
+      "term": "team",
+      "count": 695
+    },
+    {
+      "term": "company",
+      "count": 684
+    },
+    {
+      "term": "time",
+      "count": 683
+    },
+    {
+      "term": "business",
+      "count": 602
+    },
+    {
+      "term": "management",
+      "count": 597
+    },
+    {
+      "term": "service",
+      "count": 596
+    },
+    {
+      "term": "customer",
+      "count": 572
+    },
+    {
+      "term": "position",
+      "count": 552
+    },
+    {
+      "term": "data",
+      "count": 546
+    },
+    {
+      "term": "ability",
+      "count": 542
+    },
+    {
+      "term": "engineering",
+      "count": 489
+    },
+    {
+      "term": "project",
+      "count": 488
+    }
+  ],
+  "dev_top_fraud_bigrams": [
+    {
+      "term": "data entry",
+      "count": 275
+    },
+    {
+      "term": "customer service",
+      "count": 267
+    },
+    {
+      "term": "oil gas",
+      "count": 192
+    },
+    {
+      "term": "communication skills",
+      "count": 163
+    },
+    {
+      "term": "years experience",
+      "count": 131
+    },
+    {
+      "term": "gas industry",
+      "count": 129
+    },
+    {
+      "term": "aker solutions",
+      "count": 121
+    },
+    {
+      "term": "ability work",
+      "count": 117
+    },
+    {
+      "term": "work home",
+      "count": 113
+    },
+    {
+      "term": "experience required",
+      "count": 109
+    },
+    {
+      "term": "aptitude staffing",
+      "count": 99
+    },
+    {
+      "term": "able work",
+      "count": 92
+    },
+    {
+      "term": "signing bonus",
+      "count": 89
+    },
+    {
+      "term": "skills ability",
+      "count": 89
+    },
+    {
+      "term": "project management",
+      "count": 89
+    }
+  ],
+  "dev_target_correlations": {
+    "company_profile_missing": 0.2835,
+    "has_company_logo": -0.2547,
+    "combined_word_count": -0.1011,
+    "combined_char_len": -0.0938,
+    "has_questions": -0.0784,
+    "salary_range_missing": -0.0544,
+    "desc_word_count": -0.0263,
+    "title_word_count": 0.0257,
+    "desc_char_len": -0.0207,
+    "telecommuting": 0.0162,
+    "requirements_missing": 0.0026,
+    "benefits_missing": -0.0006
+  },
+  "generated_plots": [
+    "01_target_distribution.png",
+    "02_missing_values.png",
+    "03_text_length_comparison.png",
+    "04_categorical_and_metadata_fraud_rates.png",
+    "05_top_ngrams_comparison.png",
+    "06_numerical_correlation_heatmap.png"
+  ]
+}
